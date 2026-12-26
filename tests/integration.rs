@@ -38,8 +38,9 @@ fn test_verification_summary_new() {
     assert_eq!(s.total_tests, 0);
     assert_eq!(s.passed, 0);
     assert_eq!(s.failed, 0);
-    assert!(s.all_passed());
-    assert_eq!(s.pass_rate(), 1.0);
+    // No test ran, so nothing passed. (This asserted a pass before 0.2.0.)
+    assert!(!s.all_passed());
+    assert_eq!(s.pass_rate(), 0.0);
 }
 
 #[test]

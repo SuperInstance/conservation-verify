@@ -7,6 +7,7 @@ pub struct ScaleSweep<'a> {
     simulation: &'a dyn Simulation,
     scales: &'a [usize],
     steps: u64,
+    tolerance: f64,
 }
 
 impl<'a> ScaleSweep<'a> {
@@ -16,7 +17,14 @@ impl<'a> ScaleSweep<'a> {
             simulation,
             scales,
             steps,
+            tolerance: crate::conservation_test::DEFAULT_TOLERANCE,
         }
+    }
+
+    /// Sets the tolerance for `ScaleResult::conservation_holds` (default 0.01).
+    pub fn with_tolerance(mut self, tolerance: f64) -> Self {
+        self.tolerance = tolerance;
+        self
     }
 
     /// Runs the simulation at all configured scales and returns results.
@@ -25,7 +33,7 @@ impl<'a> ScaleSweep<'a> {
             .iter()
             .map(|&pop| {
                 let metrics = self.simulation.run(pop, self.steps);
-                let holds = metrics.conservation_holds(0.01);
+                let holds = metrics.conservation_holds(self.tolerance);
                 ScaleResult {
                     population_size: pop,
                     metrics,
@@ -60,10 +68,12 @@ impl<'a> ScaleSweep<'a> {
     }
 
     /// Checks if conservation holds at all scales within tolerance.
+    /// `false` if there are no results.
     pub fn all_scales_conserved(results: &[ScaleResult], tolerance: f64) -> bool {
-        results
-            .iter()
-            .all(|r| r.metrics.conservation_holds(tolerance))
+        !results.is_empty()
+            && results
+                .iter()
+                .all(|r| r.metrics.conservation_holds(tolerance))
     }
 
     /// Returns the scale with the worst conservation deviation.
@@ -71,7 +81,7 @@ impl<'a> ScaleSweep<'a> {
         results.iter().max_by(|a, b| {
             let da = (a.metrics.conservation_ratio - 1.0).abs();
             let db = (b.metrics.conservation_ratio - 1.0).abs();
-            da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
+            da.total_cmp(&db)
         })
     }
 }

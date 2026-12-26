@@ -62,7 +62,8 @@ impl<'a> ConservationTest<'a> {
         let mut summary = VerificationSummary::new();
 
         // Run scale sweep
-        let sweep = ScaleSweep::new(self.simulation, &self.scales, self.steps);
+        let sweep = ScaleSweep::new(self.simulation, &self.scales, self.steps)
+            .with_tolerance(self.tolerance);
         let scale_results = sweep.run();
         summary.scale_results = scale_results;
 

@@ -44,7 +44,7 @@ impl BaselineLaw {
     pub fn expected_value(&self) -> f64 {
         match self {
             BaselineLaw::InteractionConservation => 1.0,
-            BaselineLaw::RoleBalance => 0.333, // 1/3 per role
+            BaselineLaw::RoleBalance => 1.0 / 3.0, // per role
             BaselineLaw::AvoidanceSymmetry => 0.5,
             BaselineLaw::ConvergenceScaling => 1.0,
             BaselineLaw::MetricBounds => 0.0, // deviation from bounds
@@ -89,8 +89,9 @@ impl RegressionTest {
 
     /// Computes the observed value for a given law from the scale results.
     fn compute_law_value(&self, law: &BaselineLaw, results: &[ScaleResult]) -> f64 {
+        // NaN never passes: there is nothing to compare.
         if results.is_empty() {
-            return 0.0;
+            return f64::NAN;
         }
 
         match law {
@@ -100,23 +101,24 @@ impl RegressionTest {
                 sum / results.len() as f64
             }
             BaselineLaw::RoleBalance => {
-                // Average role fraction across all scales
-                let mut total_fraction = 0.0;
-                let mut count = 0;
+                // The role fraction farthest from 1/3, over all scales. The
+                // mean of the three fractions is always 1/3, so it shows nothing.
+                let third = 1.0 / 3.0;
+                let mut worst = third;
                 for r in results {
-                    let total: u64 = r.metrics.role_interaction_counts.iter().sum();
-                    if total > 0 {
-                        for &c in &r.metrics.role_interaction_counts {
-                            total_fraction += c as f64 / total as f64;
-                            count += 1;
+                    let counts = r.metrics.role_interaction_counts;
+                    let total: u64 = counts.iter().sum();
+                    if total == 0 {
+                        return f64::NAN;
+                    }
+                    for c in counts {
+                        let fraction = c as f64 / total as f64;
+                        if (fraction - third).abs() > (worst - third).abs() {
+                            worst = fraction;
                         }
                     }
                 }
-                if count > 0 {
-                    total_fraction / count as f64
-                } else {
-                    0.0
-                }
+                worst
             }
             BaselineLaw::AvoidanceSymmetry => {
                 // Mean avoidance ratio
@@ -142,7 +144,7 @@ impl RegressionTest {
                 for r in results {
                     let dev = (r.metrics.conservation_ratio - 1.0).abs();
                     total_deviation += dev;
-                    if r.metrics.avoidance_ratio < 0.0 || r.metrics.avoidance_ratio > 1.0 {
+                    if !(0.0..=1.0).contains(&r.metrics.avoidance_ratio) {
                         total_deviation += 1.0;
                     }
                 }

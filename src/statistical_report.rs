@@ -18,7 +18,7 @@ impl<'a> StatisticalReport<'a> {
         let mut out = String::new();
 
         out.push_str("═".repeat(60).as_str());
-        out.push_str("\n");
+        out.push('\n');
         out.push_str("  CONSERVATION LAW VERIFICATION REPORT\n");
         out.push_str("═".repeat(60).as_str());
         out.push_str("\n\n");
@@ -30,7 +30,7 @@ impl<'a> StatisticalReport<'a> {
         if self.summary.failed > 0 {
             out.push_str("  ✗\n");
         } else {
-            out.push_str("\n");
+            out.push('\n');
         }
         out.push_str(&format!(
             "Pass rate:    {:.1}%\n\n",
@@ -65,7 +65,7 @@ impl<'a> StatisticalReport<'a> {
 
         // Invariant results
         if !self.summary.invariant_results.is_empty() {
-            out.push_str("\n");
+            out.push('\n');
             out.push_str("─".repeat(40).as_str());
             out.push_str("\n  INVARIANT CHECKS\n");
             out.push_str("─".repeat(40).as_str());
@@ -82,7 +82,7 @@ impl<'a> StatisticalReport<'a> {
 
         // Regression results
         if !self.summary.regression_results.is_empty() {
-            out.push_str("\n");
+            out.push('\n');
             out.push_str("─".repeat(40).as_str());
             out.push_str("\n  REGRESSION TESTS (vs 5 Baseline Laws)\n");
             out.push_str("─".repeat(40).as_str());
@@ -107,16 +107,18 @@ impl<'a> StatisticalReport<'a> {
         }
 
         // Footer
-        out.push_str("\n");
+        out.push('\n');
         out.push_str("═".repeat(60).as_str());
-        out.push_str("\n");
-        if self.summary.all_passed() {
+        out.push('\n');
+        if self.summary.total_tests == 0 {
+            out.push_str("  NO TESTS WERE RUN\n");
+        } else if self.summary.all_passed() {
             out.push_str("  ALL TESTS PASSED ✓\n");
         } else {
             out.push_str(&format!("  {} TEST(S) FAILED ✗\n", self.summary.failed));
         }
         out.push_str("═".repeat(60).as_str());
-        out.push_str("\n");
+        out.push('\n');
 
         out
     }
