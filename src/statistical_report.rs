@@ -32,7 +32,10 @@ impl<'a> StatisticalReport<'a> {
         } else {
             out.push_str("\n");
         }
-        out.push_str(&format!("Pass rate:    {:.1}%\n\n", self.summary.pass_rate() * 100.0));
+        out.push_str(&format!(
+            "Pass rate:    {:.1}%\n\n",
+            self.summary.pass_rate() * 100.0
+        ));
 
         // Scale results
         out.push_str("─".repeat(40).as_str());

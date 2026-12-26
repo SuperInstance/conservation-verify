@@ -1,8 +1,8 @@
 //! Conservation test harness.
 
-use crate::scale_sweep::ScaleSweep;
 use crate::invariant_checker::InvariantChecker;
 use crate::regression_test::RegressionTest;
+use crate::scale_sweep::ScaleSweep;
 use crate::statistical_report::StatisticalReport;
 use crate::types::*;
 

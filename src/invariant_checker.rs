@@ -62,7 +62,10 @@ impl InvariantChecker {
         });
 
         // Invariant 3: Mean conservation ratio across scales close to 1.0
-        let ratios: Vec<f64> = results.iter().map(|r| r.metrics.conservation_ratio).collect();
+        let ratios: Vec<f64> = results
+            .iter()
+            .map(|r| r.metrics.conservation_ratio)
+            .collect();
         let mean_ratio = mean(&ratios);
         checks.push(InvariantResult {
             name: "mean_conservation_ratio".to_string(),
@@ -86,10 +89,15 @@ impl InvariantChecker {
         for r in results {
             let total: u64 = r.metrics.role_interaction_counts.iter().sum();
             if total > 0 {
-                let max_deviation = r.metrics.role_interaction_counts.iter().map(|&c| {
-                    let fraction = c as f64 / total as f64;
-                    (fraction - 1.0 / 3.0).abs()
-                }).fold(0.0_f64, f64::max);
+                let max_deviation = r
+                    .metrics
+                    .role_interaction_counts
+                    .iter()
+                    .map(|&c| {
+                        let fraction = c as f64 / total as f64;
+                        (fraction - 1.0 / 3.0).abs()
+                    })
+                    .fold(0.0_f64, f64::max);
                 checks.push(InvariantResult {
                     name: format!("role_balance@{}", r.population_size),
                     passed: max_deviation < 0.05,
@@ -104,7 +112,12 @@ impl InvariantChecker {
     }
 
     /// Checks a single custom invariant.
-    pub fn check_custom<F>(&self, name: &str, results: &[ScaleResult], check_fn: F) -> InvariantResult
+    pub fn check_custom<F>(
+        &self,
+        name: &str,
+        results: &[ScaleResult],
+        check_fn: F,
+    ) -> InvariantResult
     where
         F: Fn(&[ScaleResult]) -> (bool, f64, f64),
     {

@@ -14,7 +14,11 @@ pub enum AgentRole {
 impl AgentRole {
     /// Returns all three roles as a slice.
     pub fn all() -> &'static [AgentRole] {
-        &[AgentRole::Initiator, AgentRole::Responder, AgentRole::Mediator]
+        &[
+            AgentRole::Initiator,
+            AgentRole::Responder,
+            AgentRole::Mediator,
+        ]
     }
 
     /// Returns the name of the role as a static string.
@@ -207,11 +211,7 @@ impl Simulation for DeterministicSimulation {
 
         // Role interactions scale with population
         let total = population_size as u64 * steps;
-        m.role_interaction_counts = [
-            total / 3,
-            total / 3,
-            total - 2 * (total / 3),
-        ];
+        m.role_interaction_counts = [total / 3, total / 3, total - 2 * (total / 3)];
 
         // Avoidance ratio converges toward 0.5 with more agents
         m.avoidance_ratio = 0.5 + 0.01 / (population_size as f64).sqrt();

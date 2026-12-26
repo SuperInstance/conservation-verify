@@ -38,7 +38,10 @@ impl<'a> ScaleSweep<'a> {
 
     /// Collects conservation ratios across all scales.
     pub fn conservation_ratios(results: &[ScaleResult]) -> Vec<f64> {
-        results.iter().map(|r| r.metrics.conservation_ratio).collect()
+        results
+            .iter()
+            .map(|r| r.metrics.conservation_ratio)
+            .collect()
     }
 
     /// Collects avoidance ratios across all scales.
@@ -58,17 +61,17 @@ impl<'a> ScaleSweep<'a> {
 
     /// Checks if conservation holds at all scales within tolerance.
     pub fn all_scales_conserved(results: &[ScaleResult], tolerance: f64) -> bool {
-        results.iter().all(|r| r.metrics.conservation_holds(tolerance))
+        results
+            .iter()
+            .all(|r| r.metrics.conservation_holds(tolerance))
     }
 
     /// Returns the scale with the worst conservation deviation.
     pub fn worst_scale(results: &[ScaleResult]) -> Option<&ScaleResult> {
-        results
-            .iter()
-            .max_by(|a, b| {
-                let da = (a.metrics.conservation_ratio - 1.0).abs();
-                let db = (b.metrics.conservation_ratio - 1.0).abs();
-                da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
-            })
+        results.iter().max_by(|a, b| {
+            let da = (a.metrics.conservation_ratio - 1.0).abs();
+            let db = (b.metrics.conservation_ratio - 1.0).abs();
+            da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
+        })
     }
 }
