@@ -12,12 +12,29 @@ Any system that claims conservation properties must be **empirically verified** 
 - Does convergence rate scale correctly with population?
 - Are all metrics within expected bounds?
 
-This is essential for:
+This is useful for:
 
-- **Multi-agent system verification** — proving emergent behaviors are scale-invariant
+- **Multi-agent system verification** — testing whether behaviour holds up across scales
 - **Physics-inspired computing** — conservation laws as correctness criteria
 - **Regression testing** — ensuring algorithm changes don't break invariants
 - **Reproducible research** — the harness produces formatted, citable reports
+
+## What Is Checked
+
+The crate checks the numbers your `Simulation` reports. It does not observe any agents itself. A pass says those numbers are within tolerance at the scales you ran. It proves nothing about other scales. `DeterministicSimulation` is a formula for testing the harness, not a model of agents.
+
+A check with nothing to check does not pass:
+
+- No tests run: `all_passed()` is false and `pass_rate()` is 0.0.
+- No scales: the cross-scale invariants and the baseline laws fail.
+- A scale with no interactions fails both role balance checks.
+
+Limits:
+
+- Interaction Conservation, Avoidance Symmetry, Convergence Scaling and the mean-ratio invariant compare a mean over scales. Deviations of opposite sign cancel. The per-scale checks in `ConservationTest` cover the ratio, not avoidance or convergence.
+- With one scale, the standard deviation checks are always 0 and show nothing.
+- Metric Bounds looks only at the conservation ratio and the avoidance ratio.
+- The helpers `mean`, `std_dev` and `coefficient_of_variation` return 0.0 for an empty list, and `coefficient_of_variation` also for a zero mean.
 
 ## How It Works
 
@@ -28,7 +45,7 @@ The crate tests against five baseline laws:
 | Law | Baseline | Formula |
 |-----|----------|---------|
 | **Interaction Conservation** | Ratio = 1.0 | Total interactions in / total interactions out |
-| **Role Balance** | Fraction = 1/3 | Each role gets equal interaction share |
+| **Role Balance** | Fraction = 1/3 | The role share farthest from 1/3, at any scale |
 | **Avoidance Symmetry** | Ratio = 0.5 | Symmetric avoidance between agent pairs |
 | **Convergence Scaling** | Rate ∝ 1/log₂(N) | Convergence rate matches population scaling |
 | **Metric Bounds** | Deviation = 0 | All metrics within expected range |
@@ -60,8 +77,8 @@ The report formats results as:
   CONSERVATION LAW VERIFICATION REPORT
 ══════════════════════════════════════════
 
-Total tests:  17
-Passed:       17  ✓
+Total tests:  14
+Passed:       14  ✓
 Pass rate:    100.0%
 
 ──────────────────────────
@@ -125,7 +142,7 @@ assert!(summary.all_passed());
 
 ## Architecture Notes
 
-The **γ + η = C** link: the simulation runner (γ) generates metrics at each scale, while the invariant checker and regression tester (η) validate that these metrics satisfy conservation laws. Together they conserve the verification invariant C — if any transform in the simulation pipeline violates a conservation law, the harness detects it and marks the test failed. The five baseline laws form a complete verification suite: they cover magnitude (conservation ratio), distribution (role balance), symmetry (avoidance), scaling (convergence), and bounds (metric range). The `DeterministicSimulation` allows controlled injection of violations via the `conservation_offset` parameter for negative testing.
+The **γ + η = C** link: the simulation runner (γ) generates metrics at each scale, while the invariant checker and regression tester (η) validate that these metrics satisfy conservation laws. Together they conserve the verification invariant C — if any transform in the simulation pipeline violates a conservation law, the harness detects it and marks the test failed. The five baseline laws cover magnitude (conservation ratio), distribution (role balance), symmetry (avoidance), scaling (convergence), and bounds (metric range). The `DeterministicSimulation` allows controlled injection of violations via the `conservation_offset` parameter for negative testing.
 
 ## References
 

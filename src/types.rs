@@ -14,7 +14,11 @@ pub enum AgentRole {
 impl AgentRole {
     /// Returns all three roles as a slice.
     pub fn all() -> &'static [AgentRole] {
-        &[AgentRole::Initiator, AgentRole::Responder, AgentRole::Mediator]
+        &[
+            AgentRole::Initiator,
+            AgentRole::Responder,
+            AgentRole::Mediator,
+        ]
     }
 
     /// Returns the name of the role as a static string.
@@ -124,6 +128,12 @@ pub struct VerificationSummary {
     pub regression_results: Vec<RegressionResult>,
 }
 
+impl Default for VerificationSummary {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl VerificationSummary {
     /// Creates an empty summary.
     pub fn new() -> Self {
@@ -137,15 +147,15 @@ impl VerificationSummary {
         }
     }
 
-    /// Returns true if all tests passed.
+    /// Returns true if at least one test ran and all of them passed.
     pub fn all_passed(&self) -> bool {
-        self.failed == 0
+        self.total_tests > 0 && self.failed == 0 && self.passed == self.total_tests
     }
 
-    /// Returns the overall pass rate as a fraction.
+    /// Returns the overall pass rate as a fraction. 0.0 if no test ran.
     pub fn pass_rate(&self) -> f64 {
         if self.total_tests == 0 {
-            1.0
+            0.0
         } else {
             self.passed as f64 / self.total_tests as f64
         }
@@ -207,11 +217,7 @@ impl Simulation for DeterministicSimulation {
 
         // Role interactions scale with population
         let total = population_size as u64 * steps;
-        m.role_interaction_counts = [
-            total / 3,
-            total / 3,
-            total - 2 * (total / 3),
-        ];
+        m.role_interaction_counts = [total / 3, total / 3, total - 2 * (total / 3)];
 
         // Avoidance ratio converges toward 0.5 with more agents
         m.avoidance_ratio = 0.5 + 0.01 / (population_size as f64).sqrt();
